@@ -76,12 +76,12 @@ flowchart LR
    User((User))
 
    subgraph Frontend
-      UI[React UI (pages/*)]
-      Services[services/*]
+      UI[React UI pages]
+      Services[Frontend services]
    end
 
    subgraph Backend
-      API[FastAPI API (Backend/scripts/api_server.py)]
+      API[FastAPI API Backend scripts api_server.py]
       ModelTrain[Model training + metrics]
       Backtest[Backtest engine]
       Risk[Risk + analysis endpoints]
@@ -96,7 +96,7 @@ flowchart LR
    end
 
    subgraph Batch
-      Orchestrator[Daily orchestrator (Backend/main.py)]
+      Orchestrator[Daily orchestrator Backend main.py]
       Ingest[Live data ingest]
       Sentiment[Sentiment engine]
       Execution[Paper execution]
