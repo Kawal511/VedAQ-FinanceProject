@@ -16,7 +16,7 @@
 
 ## 📖 Overview
 
-**VEDAQ** is an institutional-grade quantitative finance terminal that combines deep quantitative research with high-performance execution engines. Powered by Google's Gemini AI, it delivers advanced market analysis, ML-driven trading strategies, and real-time portfolio management.
+**VEDAQ** is a quantitative finance platform with a React UI and a Python FastAPI backend. The UI covers market data, model training, backtesting, risk analytics, and an AI trading mentor. The backend provides REST and WebSocket APIs, runs model training and backtests, and can connect to a PostgreSQL/TimescaleDB instance (with mock data fallbacks when the database is not configured).
 
 > *"Where Deep Research Meets Precision Execution."*
 
@@ -59,10 +59,75 @@ Advanced analytics for performance attribution and alpha discovery.
 |----------|-------------|
 | **Frontend** | React 19, TypeScript, Tailwind CSS 4 |
 | **Build Tool** | Vite 6.4 |
-| **AI/ML** | Google Gemini AI API |
+| **Backend API** | FastAPI, Uvicorn |
+| **Data** | PostgreSQL / TimescaleDB (optional) |
+| **ML** | scikit-learn, XGBoost |
+| **AI Mentor** | Backend RAG (optional), Gemini fallback |
 | **Charts** | Recharts, TradingView |
 | **Animation** | Framer Motion |
 | **UI Components** | Radix UI, Lucide Icons |
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+   User((User))
+
+   subgraph Frontend
+      UI[React UI (pages/*)]
+      Services[services/*]
+   end
+
+   subgraph Backend
+      API[FastAPI API (Backend/scripts/api_server.py)]
+      ModelTrain[Model training + metrics]
+      Backtest[Backtest engine]
+      Risk[Risk + analysis endpoints]
+      Mentor[RAG mentor]
+      Council[Council analysis]
+   end
+
+   subgraph Data
+      DB[(PostgreSQL / TimescaleDB)]
+      Models[(Model artifacts)]
+      KB[(trading_knowledge.json)]
+   end
+
+   subgraph Batch
+      Orchestrator[Daily orchestrator (Backend/main.py)]
+      Ingest[Live data ingest]
+      Sentiment[Sentiment engine]
+      Execution[Paper execution]
+   end
+
+   User --> UI --> Services
+   Services -->|REST + WebSocket| API
+   Services -.->|Mentor fallback| Gemini[Gemini API]
+
+   API --> ModelTrain --> Models
+   API --> Backtest --> DB
+   API --> Risk --> DB
+   API --> Mentor --> KB
+   API --> Council --> DB
+
+   Orchestrator --> Ingest --> DB
+   Orchestrator --> Sentiment --> DB
+   Orchestrator --> Execution --> DB
+   Orchestrator --> Council
+```
+
+---
+
+## How It Works
+
+1. **Frontend navigation**: `App.tsx` renders pages and calls APIs through `services/*`.
+2. **Model training**: the UI triggers `/api/models/train`, which runs `Backend/scripts/train_optimized_models.py` and writes metrics to `Backend/scripts/models/*/metrics.json`.
+3. **Backtesting**: `/api/backtest/quick` runs the backtest engine and returns performance metrics to the UI.
+4. **Trading mentor**: `/api/mentor/chat` uses the backend RAG system when enabled; if it is unavailable the frontend falls back to Gemini (or local mock responses).
+5. **Risk + analytics**: `/api/risk/*` and `/api/analysis/deep-dive` read from the database when available, otherwise they return mock data for development.
+6. **Batch workflow**: `Backend/main.py` orchestrates ingestion, sentiment, predictions, council analysis, and paper execution for daily runs.
 
 ---
 
@@ -72,7 +137,8 @@ Advanced analytics for performance attribution and alpha discovery.
 
 - **Node.js** (v18 or higher recommended)
 - **npm** or **yarn**
-- **Gemini API Key** from [Google AI Studio](https://aistudio.google.com/apikey)
+- **Python 3.10+** (for the backend)
+- **Gemini API Key** from [Google AI Studio](https://aistudio.google.com/apikey) (optional)
 
 ### Installation
 
@@ -82,26 +148,36 @@ Advanced analytics for performance attribution and alpha discovery.
    cd VedAQ-FinanceProject
    ```
 
-2. **Install dependencies**
+2. **Frontend (React)**
    ```bash
    npm install
    ```
 
-3. **Configure environment variables**
-   
-   Create a `.env.local` file in the root directory:
+   Create a `.env.local` file in the root directory (optional):
    ```env
-   GEMINI_API_KEY=your_gemini_api_key_here
+   VITE_GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
-4. **Start the development server**
+   Start the UI:
    ```bash
    npm run dev
    ```
 
-5. **Open your browser**
-   
    Navigate to [http://localhost:3000](http://localhost:3000)
+
+3. **Backend (FastAPI)**
+   ```bash
+   cd Backend
+   python -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   copy .env.example .env
+   # Optional: set GROQ_API_KEY and NEWS_API_KEY in .env
+   cd scripts
+   python api_server.py
+   ```
+
+   API runs on [http://localhost:8000](http://localhost:8000) and docs are at [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ---
 
@@ -109,7 +185,12 @@ Advanced analytics for performance attribution and alpha discovery.
 
 ```
 VedAQ-FinanceProject/
-├── api/                    # API utilities and data fetching
+├── Backend/                # FastAPI backend + trading engine
+│   ├── scripts/            # API server, backtests, training, ingestion
+│   ├── data/               # Local data and cache
+│   ├── requirements.txt    # Backend dependencies
+│   └── main.py             # Daily orchestrator
+├── api/                    # Vite dev server API helpers
 ├── components/             # Reusable UI components
 │   ├── ui/                 # Core UI primitives
 │   ├── Layout.tsx          # Main layout wrapper
@@ -126,7 +207,7 @@ VedAQ-FinanceProject/
 │   ├── TradingMentor.tsx   # AI Mentor
 │   └── DeepDiveAnalysis.tsx
 ├── lib/                    # Utility functions
-├── services/               # External service integrations
+├── services/               # Frontend API clients
 ├── src/
 │   └── index.css           # Global styles
 ├── App.tsx                 # Main application component
