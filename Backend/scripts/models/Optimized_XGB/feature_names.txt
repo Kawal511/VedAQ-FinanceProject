@@ -1,0 +1,15 @@
+regime_label
+return_1d
+return_5d
+sma_5
+sma_10
+sma_20
+sma_50
+rsi_14
+atr_14
+momentum_5
+momentum_10
+volume_ratio
+price_vs_sma5
+price_vs_sma20
+price_vs_sma50

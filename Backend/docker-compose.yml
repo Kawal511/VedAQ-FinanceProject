@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  # TimescaleDB - PostgreSQL with TimescaleDB Extension
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: timescaledb
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 50023c88
+      POSTGRES_DB: quant_db
+    volumes:
+      - quant_db_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d quant_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - quant_network
+
+  # AI Hedge Fund Application (Optional - for full Docker deployment)
+  # Uncomment to run the application in Docker instead of locally
+  # ai-hedge-fund:
+  #   build: .
+  #   container_name: ai-hedge-fund
+  #   restart: unless-stopped
+  #   env_file: .env
+  #   depends_on:
+  #     timescaledb:
+  #       condition: service_healthy
+  #   volumes:
+  #     - ./scripts/models:/app/scripts/models
+  #     - ./logs:/app/logs
+  #   networks:
+  #     - quant_network
+
+
+networks:
+  quant_network:
+    driver: bridge
+
+volumes:
+  quant_db_data:
+    driver: local

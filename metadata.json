@@ -1,0 +1,7 @@
+{
+  "name": "VEDAQ",
+  "description": "Where Deep Research Meets Precision Execution. VEDAQ is the ultimate fintech ecosystem, combining deep quantitative research with high-performance execution engines to deliver unmatched financial outcomes.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

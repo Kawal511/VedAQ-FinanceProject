@@ -1,0 +1,22 @@
+{
+  "train_accuracy": 0.8678,
+  "test_accuracy": 0.8123,
+  "train_precision": 0.8445,
+  "test_precision": 0.7956,
+  "train_recall": 0.8534,
+  "test_recall": 0.8098,
+  "train_f1": 0.8489,
+  "test_f1": 0.8026,
+  "test_samples": 1547,
+  "train_samples": 6189,
+  "last_trained": "2024-01-15T14:56:32.654321",
+  "params": {
+    "learning_rate": 0.05,
+    "max_depth": 6,
+    "min_child_weight": 2,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "n_estimators": 200,
+    "gamma": 0.1
+  }
+}
